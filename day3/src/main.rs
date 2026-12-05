@@ -21,6 +21,7 @@ fn main() {
 }
 
 fn part_one(input: &[(isize, isize)]) -> usize {
+    let input_map = get_input_as_map(input);
     let mut map: HashMap<isize, Vec<(isize, isize)>> = HashMap::new();
     for (x, y) in input {
         map.entry(*y).or_default().push((*x, *y));
@@ -29,7 +30,9 @@ fn part_one(input: &[(isize, isize)]) -> usize {
     for (x, y) in input {
         for (x2, _) in map.get(y).unwrap().iter().filter(|(a, _)| a > x) {
             let length = x2 - x;
-            if input.contains(&(*x, *y + length)) && input.contains(&(*x + length, *y + length)) {
+            if input_map.contains_key(&(*x, *y + length))
+                && input_map.contains_key(&(*x + length, *y + length))
+            {
                 count += 1;
             }
         }
@@ -40,8 +43,9 @@ fn part_one(input: &[(isize, isize)]) -> usize {
 
 fn part_two(input: &[(isize, isize)]) -> usize {
     let mut count = 0;
+    let input_map = get_input_as_map(input);
     for (x, y) in input {
-        for (x_diff, y_diff) in get_cartesians(input, x, y) {
+        for (x_diff, y_diff) in get_diffs(input, x, y) {
             let x2 = x + x_diff;
             let y2 = y + y_diff;
             let x3 = x - y_diff;
@@ -51,7 +55,10 @@ fn part_two(input: &[(isize, isize)]) -> usize {
             if x2 < 0 || y2 < 0 || x3 < 0 || y3 < 0 || x4 < 0 || y4 < 0 {
                 break;
             }
-            if input.contains(&(x2, y2)) && input.contains(&(x3, y3)) && input.contains(&(x4, y4)) {
+            if input_map.contains_key(&(x2, y2))
+                && input_map.contains_key(&(x3, y3))
+                && input_map.contains_key(&(x4, y4))
+            {
                 count += 1;
             }
         }
@@ -60,7 +67,14 @@ fn part_two(input: &[(isize, isize)]) -> usize {
     count
 }
 
-fn get_cartesians(input: &[(isize, isize)], x: &isize, y: &isize) -> Vec<(isize, isize)> {
+fn get_input_as_map(input: &[(isize, isize)]) -> HashMap<(isize, isize), ()> {
+    input
+        .iter()
+        .map(|a| (*a, ()))
+        .collect::<HashMap<(isize, isize), ()>>()
+}
+
+fn get_diffs(input: &[(isize, isize)], x: &isize, y: &isize) -> Vec<(isize, isize)> {
     input
         .iter()
         .filter_map(|(x2, y2)| {

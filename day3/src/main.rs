@@ -1,4 +1,3 @@
-use itertools::Itertools;
 use std::collections::HashMap;
 
 const DATA: &str = include_str!("input.txt");
@@ -21,58 +20,74 @@ fn main() {
     println!("Time spent: {took}");
 }
 
-fn calc_map() -> HashMap<(char, char), usize> {
-    let vec = "roygbv".chars().collect::<Vec<char>>();
-    let mut map: HashMap<(char, char), usize> = HashMap::new();
-
-    for (i, start) in vec.iter().enumerate() {
-        for (idx, end) in vec.iter().cycle().enumerate().skip(i).take(6) {
-            let mut dist = idx - i;
-            if dist == 0 {
-                dist = 6;
+fn part_one(input: &[(isize, isize)]) -> usize {
+    let mut map: HashMap<isize, Vec<(isize, isize)>> = HashMap::new();
+    for (x, y) in input {
+        map.entry(*y).or_default().push((*x, *y));
+    }
+    let mut count = 0;
+    for (x, y) in input {
+        for (x2, _) in map.get(y).unwrap().iter().filter(|(a, _)| a > x) {
+            let length = x2 - x;
+            if input.contains(&(*x, *y + length)) && input.contains(&(*x + length, *y + length)) {
+                count += 1;
             }
-            map.insert((*start, *end), dist);
         }
     }
 
-    map
+    count
 }
 
-fn part_one(input: &[char]) -> usize {
-    let m = calc_map();
-    let mut distance = 0;
-    let mut current = 'r';
-    for next in input.iter() {
-        distance += m.get(&(current, *next)).unwrap();
-        current = *next;
+fn part_two(input: &[(isize, isize)]) -> usize {
+    let mut count = 0;
+    for (x, y) in input {
+        for (x_diff, y_diff) in get_cartesians(input, x, y) {
+            let x2 = x + x_diff;
+            let y2 = y + y_diff;
+            let x3 = x - y_diff;
+            let y3 = y + x_diff;
+            let x4 = x + x_diff - y_diff;
+            let y4 = y + x_diff + y_diff;
+            if x2 < 0 || y2 < 0 || x3 < 0 || y3 < 0 || x4 < 0 || y4 < 0 {
+                break;
+            }
+            if input.contains(&(x2, y2)) && input.contains(&(x3, y3)) && input.contains(&(x4, y4)) {
+                count += 1;
+            }
+        }
     }
 
-    distance
+    count
 }
 
-fn part_two(input: &[char]) -> usize {
-    let m = calc_map();
-    let mut counts = input.iter().map(|c| c.to_owned()).counts();
-
-    let mut distance = 0;
-    let mut current = 'r';
-    while let Some(next) = "vbgyor"
-        .chars()
-        .cycle()
-        .skip_while(|c| c != &current)
-        .take(6)
-        .find(|c| counts.get(c).unwrap_or(&0usize) > &0usize)
-    {
-        distance += m[&(current, next)];
-        counts.entry(next).and_modify(|count| *count -= 1);
-        current = next;
-    }
-
-    distance
+fn get_cartesians(input: &[(isize, isize)], x: &isize, y: &isize) -> Vec<(isize, isize)> {
+    input
+        .iter()
+        .filter_map(|(x2, y2)| {
+            if x2 > x && y2 >= y {
+                Some((x2 - x, y2 - y))
+            } else {
+                None
+            }
+        })
+        .collect()
 }
 
-fn parse(input: &str) -> Vec<char> {
-    input.trim().chars().collect()
+fn parse(input: &str) -> Vec<(isize, isize)> {
+    input
+        .lines()
+        .filter_map(|line| {
+            let lijn = line.trim();
+            if lijn.is_empty() { None } else { Some(lijn) }
+        })
+        .enumerate()
+        .flat_map(|(y, line)| {
+            line.chars()
+                .enumerate()
+                .filter(|(_, c)| *c == '#')
+                .map(move |(x, _)| (x as isize, y as isize))
+        })
+        .collect()
 }
 
 #[cfg(test)]
@@ -80,30 +95,237 @@ mod tests {
     use super::*;
 
     #[test]
-    fn test_part_one_testdata() {
-        assert_eq!(part_one(&parse("obbvb")), 16);
-        assert_eq!(part_one(&parse("roygbv")), 11);
-        assert_eq!(part_one(&parse("vbgyor")), 30);
-        assert_eq!(part_one(&parse("vvvvvv")), 35);
+    fn test_part_one_1() {
+        let testdata = r#"
+        #...#
+        .....
+        .....
+        .....
+        #...#
+        "#;
+        assert_eq!(part_one(&parse(testdata)), 1);
+    }
+
+    #[test]
+    fn test_part_one_2() {
+        let testdata = r#"
+        .#..#
+        .....
+        .....
+        .#..#
+        .....
+        "#;
+        assert_eq!(part_one(&parse(testdata)), 1);
+    }
+
+    #[test]
+    fn test_part_one_3() {
+        let testdata = r#"
+        .....
+        .....
+        .##..
+        .##..
+        .....
+        "#;
+        assert_eq!(part_one(&parse(testdata)), 1);
+    }
+
+    #[test]
+    fn test_part_one_4() {
+        let testdata = r#"
+        #.###
+        .##.#
+        ##.##
+        .#.#.
+        .##.#
+        "#;
+        assert_eq!(part_one(&parse(testdata)), 1);
+    }
+
+    #[test]
+    fn test_part_one_5() {
+        let testdata = r#"
+        #..#
+        .##.
+        .##.
+        #..#
+        "#;
+        assert_eq!(part_one(&parse(testdata)), 2);
+    }
+
+    #[test]
+    fn test_part_one_6() {
+        let testdata = r#"
+        #...#
+        .....
+        ..#.#
+        .....
+        #.#.#
+        "#;
+        assert_eq!(part_one(&parse(testdata)), 2);
+    }
+
+    #[test]
+    fn test_part_one_7() {
+        let testdata = r#"
+        #...#..
+        .......
+        ..#...#
+        .......
+        #...#..
+        .......
+        ..#...#
+        "#;
+        assert_eq!(part_one(&parse(testdata)), 2);
+    }
+
+    #[test]
+    fn test_part_one_8() {
+        let testdata = r#"
+        .##..
+        .##.#
+        .....
+        #.##.
+        ..##.
+        "#;
+        assert_eq!(part_one(&parse(testdata)), 2);
+    }
+
+    #[test]
+    fn test_part_one_9() {
+        let testdata = r#"
+        #.#.#
+        .....
+        #.#.#
+        .....
+        #.#.#
+        "#;
+        assert_eq!(part_one(&parse(testdata)), 5);
+    }
+
+    #[test]
+    fn test_part_one_10() {
+        let testdata = r#"
+        #####
+        #####
+        #####
+        #####
+        #####
+        "#;
+        assert_eq!(part_one(&parse(testdata)), 30);
     }
 
     #[test]
     fn test_part_one() {
-        let input = parse(DATA);
-        assert_eq!(part_one(&input), 3559);
+        assert_eq!(part_one(&parse(DATA)), 290);
     }
 
     #[test]
-    fn test_part_two_testdata() {
-        assert_eq!(part_two(&parse("rybryb")), 32);
-        assert_eq!(part_two(&parse("vrvbvg")), 33);
-        assert_eq!(part_two(&parse("groovyyoyo")), 55);
-        assert_eq!(part_two(&parse("roygbvroygbvroygbv")), 103);
+    fn test_part_two_testdata_1() {
+        let testdata = r#"
+        #...#
+        .....
+        .....
+        .....
+        #...#
+        "#;
+        assert_eq!(part_two(&parse(testdata)), 1);
+    }
+
+    #[test]
+    fn test_part_two_testdata_2() {
+        let testdata = r#"
+        .#...
+        ....#
+        .....
+        #....
+        ...#.
+        "#;
+        assert_eq!(part_two(&parse(testdata)), 1);
+    }
+
+    #[test]
+    fn test_part_two_testdata_3() {
+        let testdata = r#"
+        ..#..
+        .....
+        #...#
+        .....
+        ..#..
+        "#;
+        assert_eq!(part_two(&parse(testdata)), 1);
+    }
+
+    #[test]
+    fn test_part_two_testdata_4() {
+        let testdata = r#"
+        ....#..
+        .......
+        #......
+        .......
+        ......#
+        .......
+        ..#....
+        "#;
+        assert_eq!(part_two(&parse(testdata)), 1);
+    }
+
+    #[test]
+    fn test_part_two_testdata_5() {
+        let testdata = r#"
+        #..#..#
+        .......
+        .......
+        #..#..#
+        .......
+        .......
+        #..#..#
+        "#;
+        assert_eq!(part_two(&parse(testdata)), 6);
+    }
+
+    #[test]
+    fn test_part_two_testdata_6() {
+        let testdata = r#"
+        ..#....
+        ....#..
+        .#....#
+        ...#...
+        #....#.
+        ..#....
+        ....#..
+        "#;
+        assert_eq!(part_two(&parse(testdata)), 6);
+    }
+
+    #[test]
+    fn test_part_two_testdata_7() {
+        let testdata = r#"
+        #.###
+        .##.#
+        ##.##
+        .#.#.
+        .##.#
+        "#;
+        assert_eq!(part_two(&parse(testdata)), 5);
+    }
+
+    #[test]
+    fn test_part_two_testdata_8() {
+        let testdata = r#"
+        #######
+        #######
+        #######
+        #######
+        #######
+        #######
+        #######
+        "#;
+        assert_eq!(part_two(&parse(testdata)), 196);
     }
 
     #[test]
     fn test_part_two() {
-        let input = parse(DATA);
-        assert_eq!(part_two(&input), 5833);
+        assert_eq!(part_two(&parse(DATA)), 1115);
     }
 }

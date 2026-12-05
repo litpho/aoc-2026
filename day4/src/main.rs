@@ -32,16 +32,21 @@ fn part_one(input: &[Vec<char>]) -> usize {
     count
 }
 
-fn solve(targets: &[String]) -> usize {
+fn part_two(_input: &[Vec<char>]) -> usize {
+    todo!()
+}
+
+fn solve(targets: &[Vec<char>]) -> usize {
     let mut min = 100;
     for target in targets {
         for i in 1..=target.len() {
             if i < min
                 && target[0..i]
-                    .chars()
+                    .iter()
                     .cycle()
                     .take(target.len())
-                    .collect::<String>()
+                    .copied()
+                    .collect::<Vec<char>>()
                     .eq(target)
             {
                 min = i;
@@ -52,14 +57,14 @@ fn solve(targets: &[String]) -> usize {
     min
 }
 
-fn generate_target(input: &[char], wildcards: &[usize], chars: &[char]) -> Vec<String> {
+fn generate_target(input: &[char], wildcards: &[usize], chars: &[char]) -> Vec<Vec<char>> {
     let mut result = vec![];
     for perm in repeat_n(chars.iter(), wildcards.len()).multi_cartesian_product() {
         let mut output = input.to_owned();
         for (i, wildcard) in wildcards.iter().enumerate() {
             output[*wildcard] = *perm[i];
         }
-        result.push(output.iter().collect::<String>());
+        result.push(output.to_vec());
     }
 
     result
@@ -81,10 +86,6 @@ fn analyse(input: &[char]) -> (Vec<usize>, Vec<char>) {
     }
 
     (wildcards, chars)
-}
-
-fn part_two(_input: &[Vec<char>]) -> usize {
-    todo!()
 }
 
 fn parse(input: &str) -> Vec<Vec<char>> {

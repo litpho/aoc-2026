@@ -4,3 +4,8 @@ resolver = "3"
 members = [
     "day*",
 ]
+
+[workspace.dependencies]
+color-eyre = "0.6"
+itertools = "0.15"
+took = "0.1"

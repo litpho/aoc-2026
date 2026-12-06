@@ -1,3 +1,4 @@
+use color_eyre::eyre::{Result, eyre};
 use itertools::Itertools;
 
 const DATA: &str = include_str!("input.txt");
@@ -21,36 +22,29 @@ fn main() {
 }
 
 fn part_one(input: &[Vec<char>]) -> usize {
-    let mut count = 0;
-    for line in input {
-        let solve = solve3(line);
-        count += solve;
-    }
-
-    count
+    input.iter().map(|line| solve(line).unwrap()).sum()
 }
 
 fn part_two(input: Vec<Vec<char>>) -> usize {
-    let line = input.into_iter().concat();
-    solve3(&line)
+    solve(&input.into_iter().concat()).unwrap()
 }
 
-fn solve3(line: &[char]) -> usize {
-    for chunk in 1..=line.len() {
-        if solve_chunk(line, chunk) {
-            return chunk;
+fn solve(line: &[char]) -> Result<usize> {
+    for chunk_size in 1..=line.len() {
+        if solve_chunk(line, chunk_size) {
+            return Ok(chunk_size);
         }
     }
 
-    panic!("Can't solve line")
+    Err(eyre!("No solution found"))
 }
 
-fn solve_chunk(line: &[char], chunk: usize) -> bool {
-    for i in 0..chunk {
+fn solve_chunk(line: &[char], chunk_size: usize) -> bool {
+    for chunk_index in 0..chunk_size {
         let mut idx = 0;
         let mut last_char = None;
-        while i + chunk * idx < line.len() {
-            let current = line[i + chunk * idx];
+        while chunk_index + chunk_size * idx < line.len() {
+            let current = line[chunk_index + chunk_size * idx];
             if current != '?' {
                 if let Some(c) = last_char
                     && c != current

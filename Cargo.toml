@@ -8,4 +8,5 @@ members = [
 [workspace.dependencies]
 color-eyre = "0.6"
 itertools = "0.15"
+pathfinding = "4"
 took = "0.1"

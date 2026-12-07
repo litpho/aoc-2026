@@ -1,0 +1,10 @@
+[package]
+name = "day5"
+version = "0.1.0"
+edition = "2024"
+
+[dependencies]
+color-eyre = { workspace = true }
+itertools = { workspace = true }
+pathfinding = { workspace = true }
+took = { workspace = true }

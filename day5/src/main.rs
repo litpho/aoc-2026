@@ -148,8 +148,8 @@ mod tests {
         assert_eq!(part_two(&parse(TESTDATA)), 35332647);
     }
 
-    // #[test]
-    // fn test_part_two() {
-    //     assert_eq!(part_two(&parse(DATA)), 41211994);
-    // }
+    #[test]
+    fn test_part_two() {
+        assert_eq!(part_two(&parse(DATA)), 41211994);
+    }
 }

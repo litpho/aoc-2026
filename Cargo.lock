@@ -107,7 +107,15 @@ dependencies = [
 name = "day5"
 version = "0.1.0"
 dependencies = [
- "color-eyre",
+ "itertools",
+ "pathfinding",
+ "took",
+]
+
+[[package]]
+name = "day6"
+version = "0.1.0"
+dependencies = [
  "itertools",
  "pathfinding",
  "took",

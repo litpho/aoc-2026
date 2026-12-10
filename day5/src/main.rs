@@ -1,4 +1,4 @@
-use itertools::{repeat_n, Itertools};
+use itertools::{Itertools, repeat_n};
 use pathfinding::prelude::bfs;
 
 const DATA: &str = include_str!("input.txt");
@@ -22,20 +22,24 @@ fn main() {
 }
 
 fn part_one(input: &[Command]) -> usize {
-    repeat_n(input, 3).multi_cartesian_product().map(|commands| {
-        solve(&commands)
-    }).unique().sum()
+    repeat_n(input, 3)
+        .multi_cartesian_product()
+        .map(|commands| solve(&commands))
+        .unique()
+        .sum()
 }
 
 fn part_two(input: &[Command]) -> usize {
-    repeat_n(input, 3).multi_cartesian_product().map(|commands| {
-        solve(&commands)
-    }).unique().sum()
+    repeat_n(input, 3)
+        .multi_cartesian_product()
+        .map(|commands| solve(&commands))
+        .unique()
+        .sum()
 }
 
-struct Pos<'a>(usize, &'a[Command]);
+struct Pos<'a>(usize, &'a [Command]);
 
-impl <'a> Pos<'a> {
+impl<'a> Pos<'a> {
     fn successors(&self) -> Vec<Self> {
         vec![]
     }
@@ -48,11 +52,7 @@ fn solve(commands: &[&Command]) -> usize {
             Command::Backspace => {
                 let mut s = value.to_string();
                 value = if s.pop().is_some() {
-                    if s.is_empty() {
-                        0
-                    } else {
-                        s.parse().unwrap()
-                    }
+                    if s.is_empty() { 0 } else { s.parse().unwrap() }
                 } else {
                     0
                 };
@@ -72,7 +72,11 @@ fn solve(commands: &[&Command]) -> usize {
                 value = format!("{value:o}").parse().unwrap();
             }
             Command::Replace(from, to) => {
-                value = value.to_string().replace(from.to_string().as_str(), to.to_string().as_str()).parse().unwrap();
+                value = value
+                    .to_string()
+                    .replace(from.to_string().as_str(), to.to_string().as_str())
+                    .parse()
+                    .unwrap();
             }
         }
     }
@@ -91,26 +95,29 @@ enum Command {
 }
 
 fn parse(input: &str) -> Vec<Command> {
-    input.split_whitespace().map(|bracketed| {
-        let inside = &bracketed[1..bracketed.len() - 1];
-        if inside == "bksp" {
-            return Command::Backspace;
-        }
-        if inside == "oct" {
-            return Command::Octal;
-        }
-        if let Some(stripped) = inside.strip_prefix('/') {
-            return Command::Divide(stripped.parse().unwrap());
-        }
-        if let Some(stripped) = inside.strip_prefix('*') {
-            return Command::Multiply(stripped.parse().unwrap());
-        }
-        if let Some((a,b)) = inside.split_once("->") {
-            return Command::Replace(a.parse().unwrap(), b.parse().unwrap());
-        }
+    input
+        .split_whitespace()
+        .map(|bracketed| {
+            let inside = &bracketed[1..bracketed.len() - 1];
+            if inside == "bksp" {
+                return Command::Backspace;
+            }
+            if inside == "oct" {
+                return Command::Octal;
+            }
+            if let Some(stripped) = inside.strip_prefix('/') {
+                return Command::Divide(stripped.parse().unwrap());
+            }
+            if let Some(stripped) = inside.strip_prefix('*') {
+                return Command::Multiply(stripped.parse().unwrap());
+            }
+            if let Some((a, b)) = inside.split_once("->") {
+                return Command::Replace(a.parse().unwrap(), b.parse().unwrap());
+            }
 
-        Command::Number(inside.parse().unwrap())
-    }).collect()
+            Command::Number(inside.parse().unwrap())
+        })
+        .collect()
 }
 
 #[cfg(test)]

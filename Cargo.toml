@@ -9,4 +9,5 @@ members = [
 color-eyre = "0.6"
 itertools = "0.15"
 pathfinding = "4"
+rayon = "1"
 took = "0.1"

@@ -1,5 +1,6 @@
 use itertools::{Itertools, repeat_n};
 use pathfinding::prelude::bfs;
+use rayon::prelude::*;
 use std::collections::HashMap;
 
 const DATA: &str = include_str!("input.txt");
@@ -35,22 +36,18 @@ fn part_one(input: &[Command]) -> usize {
 }
 
 fn part_two(input: &[Command]) -> usize {
-    let mut memo: HashMap<usize, Vec<usize>> = HashMap::new();
+    let memo = get_memo_map(input);
+    (0..=9999)
+        .into_par_iter()
+        .filter_map(|goal| bfs(&0, |p| memo.get(p).unwrap().clone(), |p| *p == goal).map(|_| goal))
+        .sum()
+}
+
+fn get_memo_map(input: &[Command]) -> HashMap<usize, Vec<usize>> {
     (0..=9999)
         .into_iter()
-        .filter_map(|goal| {
-            bfs(
-                &0,
-                |p| {
-                    memo.entry(*p)
-                        .or_insert_with(|| successors(*p, input))
-                        .clone()
-                },
-                |p| *p == goal,
-            )
-            .map(|_| goal)
-        })
-        .sum()
+        .map(|goal| (goal, successors(goal, input)))
+        .collect()
 }
 
 fn successors(value: usize, commands: &[Command]) -> Vec<usize> {

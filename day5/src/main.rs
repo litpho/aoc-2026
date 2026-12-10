@@ -1,5 +1,6 @@
 use itertools::{Itertools, repeat_n};
 use pathfinding::prelude::bfs;
+use std::collections::HashMap;
 
 const DATA: &str = include_str!("input.txt");
 
@@ -34,36 +35,32 @@ fn part_one(input: &[Command]) -> usize {
 }
 
 fn part_two(input: &[Command]) -> usize {
-    let mut total = 0;
-    for goal in 0..=9999 {
-        // println!("Goal: {goal}");
-        let pos = Pos(1);
-        if bfs(&pos, |p| p.successors(input), |p| p.0 == goal).is_some() {
-            total += goal;
-        } else {
-            // println!("No solution found");
-        }
-    }
-
-    total
+    let mut memo: HashMap<usize, Vec<usize>> = HashMap::new();
+    (0..=9999)
+        .into_iter()
+        .filter_map(|goal| {
+            bfs(
+                &0,
+                |p| {
+                    memo.entry(*p)
+                        .or_insert_with(|| successors(*p, input))
+                        .clone()
+                },
+                |p| *p == goal,
+            )
+            .map(|_| goal)
+        })
+        .sum()
 }
 
-#[derive(Clone, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
-struct Pos(usize);
-
-impl Pos {
-    fn successors(&self, commands: &[Command]) -> Vec<Self> {
-        commands
-            .iter()
-            .map(|command| {
-                let mut total = command.execute(self.0);
-                if total > 9999 {
-                    total = self.0;
-                }
-                Pos(total)
-            })
-            .collect_vec()
-    }
+fn successors(value: usize, commands: &[Command]) -> Vec<usize> {
+    commands
+        .iter()
+        .map(|command| {
+            let total = command.execute(value);
+            if total > 9999 { value } else { total }
+        })
+        .collect_vec()
 }
 
 #[derive(Clone, Debug)]
@@ -153,6 +150,6 @@ mod tests {
 
     // #[test]
     // fn test_part_two() {
-    //     assert_eq!(part_two(parse(DATA)), 1759);
+    //     assert_eq!(part_two(&parse(DATA)), 41211994);
     // }
 }

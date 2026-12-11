@@ -23,14 +23,12 @@ fn main() {
 
 fn part_one(input: &[char]) -> usize {
     let m = calc_map();
-    let mut distance = 0;
-    let mut current = 'r';
-    for next in input.iter() {
-        distance += m.get(&(current, *next)).unwrap();
-        current = *next;
-    }
-
-    distance
+    input
+        .iter()
+        .fold(('r', 0usize), |(current, distance), next| {
+            (*next, distance + m.get(&(current, *next)).unwrap())
+        })
+        .1
 }
 
 fn part_two(input: &[char]) -> usize {

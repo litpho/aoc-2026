@@ -21,23 +21,6 @@ fn main() {
     println!("Time spent: {took}");
 }
 
-fn calc_map() -> HashMap<(char, char), usize> {
-    let vec = "roygbv".chars().collect::<Vec<char>>();
-    let mut map: HashMap<(char, char), usize> = HashMap::new();
-
-    for (i, start) in vec.iter().enumerate() {
-        for (idx, end) in vec.iter().cycle().enumerate().skip(i).take(6) {
-            let mut dist = idx - i;
-            if dist == 0 {
-                dist = 6;
-            }
-            map.insert((*start, *end), dist);
-        }
-    }
-
-    map
-}
-
 fn part_one(input: &[char]) -> usize {
     let m = calc_map();
     let mut distance = 0;
@@ -69,6 +52,27 @@ fn part_two(input: &[char]) -> usize {
     }
 
     distance
+}
+
+fn calc_map() -> HashMap<(char, char), usize> {
+    let vec = "roygbv".chars().collect::<Vec<char>>();
+    vec.iter()
+        .enumerate()
+        .flat_map(|(i, start)| {
+            vec.iter()
+                .cycle()
+                .enumerate()
+                .skip(i)
+                .take(6)
+                .map(move |(idx, end)| {
+                    let mut dist = idx - i;
+                    if dist == 0 {
+                        dist = 6;
+                    }
+                    ((*start, *end), dist)
+                })
+        })
+        .collect()
 }
 
 fn parse(input: &str) -> Vec<char> {

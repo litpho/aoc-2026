@@ -53,9 +53,9 @@ fn get_memo_map(input: &[Command]) -> HashMap<usize, Vec<usize>> {
 fn successors(value: usize, commands: &[Command]) -> Vec<usize> {
     commands
         .iter()
-        .map(|command| {
+        .filter_map(|command| {
             let total = command.execute(value);
-            if total > 9999 { value } else { total }
+            if total > 9999 { None } else { Some(total) }
         })
         .collect_vec()
 }

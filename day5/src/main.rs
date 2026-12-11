@@ -67,31 +67,26 @@ enum Command {
     Multiply(usize),
     Number(usize),
     Octal,
-    Replace(usize, usize),
+    Replace(String, String),
 }
 
 impl Command {
     fn execute(&self, value: usize) -> usize {
         match self {
             Command::Backspace => {
-                let mut s = value.to_string();
-                if s.pop().is_some() {
-                    if s.is_empty() { 0 } else { s.parse().unwrap() }
-                } else {
+                if value < 10 {
                     0
+                } else {
+                    value / 10
                 }
             }
             Command::Divide(divisor) => value / divisor,
             Command::Multiply(multiplicand) => value * multiplicand,
-            Command::Number(num) => {
-                let mut s = value.to_string();
-                s.push_str(num.to_string().as_str());
-                s.parse().unwrap()
-            }
+            Command::Number(num) => value * 10 + num,
             Command::Octal => format!("{value:o}").parse().unwrap(),
             Command::Replace(from, to) => value
                 .to_string()
-                .replace(from.to_string().as_str(), to.to_string().as_str())
+                .replace(from.as_str(), to.as_str())
                 .parse()
                 .unwrap(),
         }
@@ -116,7 +111,7 @@ fn parse(input: &str) -> Vec<Command> {
                 return Command::Multiply(stripped.parse().unwrap());
             }
             if let Some((a, b)) = inside.split_once("->") {
-                return Command::Replace(a.parse().unwrap(), b.parse().unwrap());
+                return Command::Replace(a.to_string(), b.to_string());
             }
 
             Command::Number(inside.parse().unwrap())

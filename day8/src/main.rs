@@ -24,28 +24,58 @@ fn part_one(input: &Input) -> String {
     solve(input)
 }
 
-fn part_two(input: Input) -> String {
-    let input = Input {
-        start: input.start + 100000000000000,
-        ..input
-    };
+fn part_two(mut input: Input) -> String {
+    input.security_start = 100_000_000_000_000;
     solve(&input)
 }
-
 fn solve(input: &Input) -> String {
-    let mut string = input.seed.clone();
-    for i in 1.. {
-        if string.len() >= input.start + input.length {
-            break;
+    let mut solutions = (input.start()..input.end()).collect_vec();
+    let mut target = input.end();
+
+    while solutions.iter().any(|s| s > &input.seed_length()) {
+        let triangle = get_triangle(input.seed_length(), target);
+        for target_idx in solutions.iter_mut() {
+            if let Some(new_target) = calc_new_target_idx(*target_idx, triangle) {
+                *target_idx = new_target;
+            }
         }
-        // string.push_str(&string[i-1..i+i-1].to_string());
-        for j in (i - 1usize..i + i - 1).rev() {
-            string.push(string.chars().nth(j).unwrap());
-        }
-        println!("{i} - {}", string);
+        target = *solutions.iter().max().unwrap();
     }
 
-    string[input.start - 1usize..input.start + input.length - 1].to_string()
+    solutions
+        .iter()
+        .map(|i| &input.seed[*i - 1..*i])
+        .collect::<String>()
+}
+
+fn calc_new_target_idx(target_idx: usize, triangle: Triangle) -> Option<usize> {
+    if target_idx <= triangle.prev || target_idx > triangle.curr {
+        return None;
+    }
+
+    Some(triangle.curr - triangle.prev + triangle.curr.abs_diff(target_idx))
+}
+
+#[derive(Clone, Copy, Debug)]
+struct Triangle {
+    prev: usize,
+    curr: usize,
+}
+
+fn get_triangle(seed_length: usize, min_size: usize) -> Triangle {
+    let mut length = 0;
+    for i in 1usize.. {
+        let prev_length = length;
+        length += i;
+        if length >= min_size - seed_length {
+            return Triangle {
+                prev: seed_length + prev_length,
+                curr: seed_length + length,
+            };
+        }
+    }
+
+    panic!("Can't get here");
 }
 
 #[derive(Clone, Debug)]
@@ -53,6 +83,30 @@ struct Input {
     seed: String,
     start: usize,
     length: usize,
+    security_start: usize,
+}
+
+impl Input {
+    fn new(seed: String, start: usize, length: usize) -> Self {
+        Self {
+            seed,
+            start,
+            length,
+            security_start: 0,
+        }
+    }
+
+    fn start(&self) -> usize {
+        self.security_start + self.start
+    }
+
+    fn end(&self) -> usize {
+        self.start() + self.length
+    }
+
+    fn seed_length(&self) -> usize {
+        self.seed.len()
+    }
 }
 
 fn parse(input: &str) -> Input {
@@ -80,11 +134,7 @@ fn parse(input: &str) -> Input {
                 .unwrap()
         })
         .unwrap();
-    Input {
-        seed,
-        start,
-        length,
-    }
+    Input::new(seed, start, length)
 }
 
 #[cfg(test)]
@@ -103,13 +153,13 @@ mod tests {
         assert_eq!(part_one(&parse(DATA)), "pwdqrbdgkpbqrgkp");
     }
 
-    // #[test]
-    // fn test_part_two_testdata() {
-    //     assert_eq!(part_two(parse(TESTDATA)), "edebcaac");
-    // }
+    #[test]
+    fn test_part_two_testdata() {
+        assert_eq!(part_two(parse(TESTDATA)), "edebcaac");
+    }
 
-    // #[test]
-    // fn test_part_two() {
-    //     assert_eq!(part_two(parse(DATA)), 1759);
-    // }
+    #[test]
+    fn test_part_two() {
+        assert_eq!(part_two(parse(DATA)), "pwrgkbpwdqrggdbp");
+    }
 }

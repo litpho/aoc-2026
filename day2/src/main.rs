@@ -22,17 +22,17 @@ fn main() {
 }
 
 fn part_one(input: &[char]) -> usize {
-    let m = calc_map();
+    let map = calc_map();
     input
         .iter()
         .fold(('r', 0usize), |(current, distance), next| {
-            (*next, distance + m.get(&(current, *next)).unwrap())
+            (*next, distance + map.get(&(current, *next)).unwrap())
         })
         .1
 }
 
 fn part_two(input: &[char]) -> usize {
-    let m = calc_map();
+    let map = calc_map();
     let mut counts = input.iter().map(|c| c.to_owned()).counts();
 
     let mut distance = 0;
@@ -44,7 +44,7 @@ fn part_two(input: &[char]) -> usize {
         .take(6)
         .find(|c| counts.get(c).unwrap_or(&0usize) > &0usize)
     {
-        distance += m[&(current, next)];
+        distance += map[&(current, next)];
         counts.entry(next).and_modify(|count| *count -= 1);
         current = next;
     }
